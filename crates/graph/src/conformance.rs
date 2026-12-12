@@ -2573,8 +2573,14 @@ pub async fn rootfs_plan_verity_matches_the_capability(f: &Factory) {
     let base = store_layer(&s, base_layer()).await;
     let layers = records(&s, &[&base]).await;
     let img = image("img", &[&base]);
+    let accepted: Vec<Vec<String>> = layers
+        .iter()
+        .map(|l| l.erofs.iter().cloned().collect())
+        .collect();
     let enforced = MountRequest {
-        verity: VerityAsk::Enforce { accepted: &[] },
+        verity: VerityAsk::Enforce {
+            accepted: &accepted,
+        },
         ..request(&img, &layers)
     };
     let r = plan_of(&s, &enforced).map(|r| r.plan);
