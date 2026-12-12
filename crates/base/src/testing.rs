@@ -44,8 +44,7 @@ pub fn built_binary(name: &str) -> Option<PathBuf> {
 }
 
 /// `true` of `PATH`, else `/bin/true`: the program that exits with 0, where
-/// the system has it (NixOS has no `/bin/true` nor `/usr/bin/true`).  The
-/// path is not resolved: a link to a multi-call binary (coreutils) needs
+/// the system has it.  The path is not resolved: a link to a multi-call binary (coreutils) needs
 /// its name.
 pub fn true_program() -> PathBuf {
     let dirs = std::env::var_os("PATH").unwrap_or_default();

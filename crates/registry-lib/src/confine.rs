@@ -39,8 +39,6 @@ pub fn spawner_reach(worker: &Path) -> Reach {
     // processes' memory and environment are not, Landlock refuses the access
     // to a process outside the domain)
     read.push("/proc".into());
-    // (where Nix puts the loader and the libraries of the binaries it
-    // builds, each under a directory of its own named by the program)
     read.push("/nix/store".into());
     for var in ["SSL_CERT_FILE", "SSL_CERT_DIR"] {
         read.extend(env_path(var));

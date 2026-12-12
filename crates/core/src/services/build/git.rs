@@ -5,8 +5,8 @@
 //! git in a confined helper (`velarx git-clone`): an unprivileged
 //! user (nobody when the daemon is root) in a mount namespace (and a user
 //! namespace when it is not root) of its own, whose root is a tmpfs with, read-only, `/usr` (and
-//! `/nix/store` with the link of the system profile of NixOS, where git and
-//! its libraries are) and the files of
+//! `/nix/store` with the link `/run/current-system`, where git and its
+//! libraries may be) and the files of
 //! `/etc` that name resolution, TLS and ssh need, a few device nodes, the
 //! empty destination (read-write) and nothing else of the host; no new
 //! privileges, files at most the size a copy may write, and git told not
@@ -30,9 +30,9 @@ const DEST_FD: i32 = 3;
 const MAX_REQUEST: u64 = 64 * 1024;
 /// The id the helper runs as when the daemon is root.
 const NOBODY: u32 = 65534;
-/// The system profile of NixOS: a link into `/nix/store`.
-const NIXOS_PROFILE: &str = "/run/current-system";
-/// git: the one of `/usr`, else the one of the system profile of NixOS.
+/// The system profile: a link into `/nix/store`.
+const SYSTEM_PROFILE: &str = "/run/current-system";
+/// git: the one of `/usr`, else the one of the system profile.
 const GIT: [&str; 2] = ["/usr/bin/git", "/run/current-system/sw/bin/git"];
 
 /// The git the helper runs, in the new root as on the host.
@@ -364,10 +364,10 @@ fn isolate(req: &Request, dest_given: OwnedFd) -> Result<(), String> {
     )?;
     bind("/usr", &format!("{root}/usr"), false)?;
     bind("/nix/store", &format!("{root}/nix/store"), false)?;
-    if let Ok(target) = std::fs::read_link(NIXOS_PROFILE) {
+    if let Ok(target) = std::fs::read_link(SYSTEM_PROFILE) {
         std::fs::create_dir_all(format!("{root}/run")).map_err(|e| format!("mkdir /run: {e}"))?;
-        std::os::unix::fs::symlink(&target, format!("{root}{NIXOS_PROFILE}"))
-            .map_err(|e| format!("link {NIXOS_PROFILE}: {e}"))?;
+        std::os::unix::fs::symlink(&target, format!("{root}{SYSTEM_PROFILE}"))
+            .map_err(|e| format!("link {SYSTEM_PROFILE}: {e}"))?;
     }
     for d in ["bin", "sbin", "lib", "lib64", "lib32"] {
         let host = format!("/{d}");

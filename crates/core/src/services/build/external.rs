@@ -4,8 +4,7 @@
 //! a corner case.  gzip, zstd and plain tar are read in the process.
 //!
 //! The program is found once, at an absolute path below `/usr` or `/bin`,
-//! or in the system profile of NixOS (`/run/current-system/sw/bin`, links
-//! into `/nix/store`) (no `PATH`: the directories of the user are not
+//! or in `/run/current-system/sw/bin` (links into `/nix/store`) (no `PATH`: the directories of the user are not
 //! searched), and run with
 //! an argument vector (no shell) and an empty environment (`LC_ALL=C`).  The
 //! archive is written to its standard input and the tar stream is read from

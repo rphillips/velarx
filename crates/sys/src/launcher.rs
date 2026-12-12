@@ -375,7 +375,7 @@ mod tests {
     fn a_plugin_gets_a_socket_and_three_variables() {
         let d = dir();
         // (the shell's own PATH, not exported: a shell given none may have
-        // no default one, NixOS's)
+        // no default one)
         write_script(
             &d.path().join("10-probe"),
             &format!(
